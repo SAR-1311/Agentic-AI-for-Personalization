@@ -10,6 +10,7 @@ from backend.core.memory import Memory
 from backend.core.synthesis import SynthesisLayer
 from backend.models.schemas import ChatResponse, MemoryAtom, PersonaTrait
 from backend.utils.llm_client import get_llm
+from backend.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,7 @@ class Agent:
         self.synthesis = SynthesisLayer()
         self.forgetting = ForgettingEngine(self.memory.ltm, self.memory.persona)
         self.llm = get_llm()
+        self._ablate_supersession = get_settings().ablate_supersession
 
     # -------------------------------------------------------------------
     def chat(self, user_id: str, message: str,
@@ -78,9 +80,12 @@ class Agent:
 
             # New or contradictory trait → insert, then supersede outdated ones.
             self.memory.persona.upsert_trait(trait, supersede_existing=False)
-            res = self.memory.persona.supersede_by_ids(supersedes_ids, trait.id)
-            for ev_id in res["evidence_ids"]:
-                self.memory.ltm.soft_delete(ev_id, kind="superseded")
+            if self._ablate_supersession:
+                res = {"count": 0, "evidence_ids": []}   # ablation: keep stale traits
+            else:
+                res = self.memory.persona.supersede_by_ids(supersedes_ids, trait.id)
+                for ev_id in res["evidence_ids"]:
+                    self.memory.ltm.soft_delete(ev_id, kind="superseded")
             synthesized.append({"trait_type": trait.trait_type,
                                 "value": trait.value,
                                 "reinforced": False,

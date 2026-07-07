@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     weight_confidence: float = 0.4
     weight_emotion: float = 0.3
     importance_threshold: float = 0.35
+    # Ablation toggles (used only by evaluation/ablation.py; default OFF)
+    ablate_gatekeeper: bool = False
+    ablate_supersession: bool = False
 
     # Forgetting — Eq. 7
     decay_lambda: float = 0.05

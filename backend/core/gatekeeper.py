@@ -80,6 +80,9 @@ class Gatekeeper:
         self.beta = s.weight_confidence
         self.gamma = s.weight_emotion
         self.threshold = s.importance_threshold
+        if s.ablate_gatekeeper:
+            # Ablation: admit every extracted atom (I(m) >= -1 is always true).
+            self.threshold = -1.0
         self.vector_store = vector_store
         self.persona_db = persona_db
         self.llm = get_llm()

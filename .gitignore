@@ -57,3 +57,8 @@ logs/
 
 # Docker volumes
 .docker/
+
+Agentic AI work results and Evaluation results/
+results/
+runs/
+data/locomo/
